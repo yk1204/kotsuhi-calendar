@@ -55,7 +55,7 @@ input{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:
   <button class="ib" id="upd" title="新しいアップデートがあります" style="display:none;align-items:center;gap:6px;line-height:1.4;padding:6px 10px;font-size:13px;white-space:nowrap;border-color:var(--ac)"><svg viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>新しいアップデートがあります</button>
   <div class="pal" id="pal"><button class="ib" id="pbtn" aria-label="アクセントカラー" title="アクセントカラー"><svg viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg></button><div id="sw" class="pop"></div></div>
   <button class="ib" id="mode"></button>
-  <label class="fb ib" id="imp" title="ファイルを読み込む" aria-label="ファイルを読み込む" style="padding:6px 8px;line-height:0"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg><input type="file" id="file" accept=".json,application/json" hidden></label>
+  <label class="fb ib" title="ファイルを読み込む" aria-label="ファイルを読み込む" style="padding:6px 8px;line-height:0"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg><input type="file" id="file" accept=".json,application/json" hidden></label>
   <button class="ib" id="save" aria-label="ファイルに出力" title="ファイルに出力"><svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg></button>
   <button class="ib" id="tog" aria-label="設定" title="設定"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
 </div>
@@ -104,7 +104,7 @@ const pad=n=>String(n).padStart(2,'0');
 let S={};
 try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 S.days=S.days||{};
-S.routes=S.routes||[{id:'r1',mode:'train',round:true,segs:[{from:'自宅最寄駅',to:'職場最寄駅',fare:0}]}];
+S.routes=S.routes||[{id:'r1',round:true,segs:[{from:'自宅最寄駅',to:'職場最寄駅',fare:0}]}];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
 
 const cost=r=>r.segs.reduce((a,s)=>a+(+s.fare||0),0)*(r.round?2:1);
@@ -250,7 +250,7 @@ function applyTheme(){
   $('mode').title=$('mode').ariaLabel=d?'ダーク（押すとライト）':'ライト（押すとダーク）';
 }
 $('mode').onclick=()=>{S.theme=isDark()?'light':'dark';save();applyTheme()};
-if(mq.addEventListener)mq.addEventListener('change',applyTheme);else if(mq.addListener)mq.addListener(applyTheme);
+if(mq.addEventListener)mq.addEventListener('change',applyTheme);
 
 // アクセントカラー
 function applyAccent(){
@@ -268,7 +268,6 @@ applyAccent();applyTheme();renderAll();
 // 更新チェック（Tauri内でのみ動作）
 const invoke=cmd=>window.__TAURI__?.core?.invoke(cmd);
 async function checkUpdate(){
-  if(!invoke)return null;
   try{return await invoke('check_update')}catch(e){return null}
 }
 $('upd').onclick=async()=>{
